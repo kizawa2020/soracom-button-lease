@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Open Sans', 'BIZ UDPGothic', 'BIZ UDPゴシック', Meiryo, 'Noto Sans CJK JP', sans-serif">
+<rect width="1600" height="900" fill="#FFFFFF"/>
+<defs><marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#4A5568"/></marker></defs>
+<text x="80" y="100" font-size="50" fill="#1B263B" font-weight="bold" text-anchor="start">Button Lease: ボタンを押した間だけ書き込み権限を貸す</text>
+<rect x="80" y="122" width="120" height="8" rx="4" fill="#6C5CE7"/>
+<text x="80" y="175" font-size="26" fill="#4A5568" font-weight="normal" text-anchor="start">Kiro Crewは常に読み取り専用。Slackの承認依頼をボタンで承認すると、15〜30分だけ書き込み権限を貸す</text>
+<rect x="50" y="225" width="250" height="220" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="50" y="239" width="10" height="192" rx="5" fill="#6C5CE7"/>
+<text x="78" y="263" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">Kiro Crew</text>
+<text x="78" y="291" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">kiro-agent</text>
+<text x="78" y="317" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">常用は読み取り専用</text>
+<text x="78" y="343" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start"></text>
+<text x="78" y="369" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">変更は借りた権限で</text>
+<rect x="50" y="545" width="250" height="130" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="50" y="559" width="10" height="102" rx="5" fill="#E67E22"/>
+<text x="78" y="583" font-size="22" fill="#1B263B" font-weight="bold" text-anchor="start">LTE-M Button</text>
+<text x="78" y="611" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">1クリック = 承認</text>
+<text x="78" y="637" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">長押し = 緊急停止</text>
+<text x="78" y="663" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">SIMグループ: button-lease</text>
+<rect x="50" y="462" width="250" height="68" rx="16" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="50" y="474" width="10" height="44" rx="5" fill="#1B263B"/>
+<text x="78" y="492" font-size="20" fill="#1B263B" font-weight="bold" text-anchor="start">Slack DM</text>
+<text x="78" y="518" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">管理者宛(Kiro Crew)</text>
+<rect x="400" y="225" width="200" height="220" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="400" y="239" width="10" height="192" rx="5" fill="#2D9CDB"/>
+<text x="428" y="263" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">API Gateway</text>
+<text x="428" y="291" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">IAM認証</text>
+<text x="428" y="317" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">SigV4署名</text>
+<rect x="400" y="555" width="200" height="110" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="400" y="569" width="10" height="82" rx="5" fill="#E67E22"/>
+<text x="428" y="593" font-size="20" fill="#1B263B" font-weight="bold" text-anchor="start">SORACOM Funk</text>
+<text x="428" y="621" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">ボタンの押下を</text>
+<text x="428" y="647" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">Lambdaへ転送</text>
+<rect x="660" y="225" width="240" height="110" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="660" y="239" width="10" height="82" rx="5" fill="#2D9CDB"/>
+<text x="688" y="263" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">認証情報の発行</text>
+<text x="688" y="291" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">Lambda / credentials</text>
+<text x="688" y="317" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">承認後に1回限り</text>
+<rect x="660" y="345" width="240" height="110" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="660" y="359" width="10" height="82" rx="5" fill="#2D9CDB"/>
+<text x="688" y="383" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">依頼の受付</text>
+<text x="688" y="411" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">Lambda / request</text>
+<text x="688" y="437" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">検証して承認待ちへ</text>
+<rect x="660" y="555" width="240" height="110" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="660" y="569" width="10" height="82" rx="5" fill="#2D9CDB"/>
+<text x="688" y="593" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">ボタン受信</text>
+<text x="688" y="621" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">Lambda / button</text>
+<text x="688" y="647" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">承認または緊急停止</text>
+<rect x="1000" y="215" width="260" height="130" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="1000" y="229" width="10" height="102" rx="5" fill="#2D9CDB"/>
+<text x="1028" y="253" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">貸出ロール</text>
+<text x="1028" y="281" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">kiro-lease-*</text>
+<text x="1028" y="307" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">deploy: 最大30分</text>
+<text x="1028" y="333" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">iam: 最大15分</text>
+<rect x="1000" y="470" width="260" height="200" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="1000" y="484" width="10" height="172" rx="5" fill="#2D9CDB"/>
+<text x="1028" y="508" font-size="24" fill="#1B263B" font-weight="bold" text-anchor="start">DynamoDB</text>
+<text x="1028" y="536" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">依頼・ロック・凍結</text>
+<text x="1028" y="562" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">承認待ちは同時に1件</text>
+<text x="1028" y="588" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">TTLで自動削除</text>
+<rect x="1340" y="340" width="210" height="110" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="1340" y="354" width="10" height="82" rx="5" fill="#1B263B"/>
+<text x="1368" y="378" font-size="20" fill="#1B263B" font-weight="bold" text-anchor="start">CloudWatch Logs</text>
+<text x="1368" y="406" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">承認依頼の本文</text>
+<text x="1368" y="432" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">照合用</text>
+<rect x="1340" y="225" width="210" height="110" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<rect x="1340" y="239" width="10" height="82" rx="5" fill="#1B263B"/>
+<text x="1368" y="263" font-size="22" fill="#1B263B" font-weight="bold" text-anchor="start">CloudTrail</text>
+<text x="1368" y="291" font-size="17" fill="#8A94A6" font-weight="normal" text-anchor="start">SourceIdentity</text>
+<text x="1368" y="317" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">にボタン名が残る</text>
+<rect x="1340" y="480" width="210" height="190" rx="20" fill="#FDECEC" stroke="#B23B3B" stroke-width="2"/>
+<rect x="1340" y="494" width="10" height="162" rx="5" fill="#B23B3B"/>
+<text x="1368" y="518" font-size="22" fill="#B23B3B" font-weight="bold" text-anchor="start">緊急停止</text>
+<text x="1368" y="548" font-size="18" fill="#3A4A5E" font-weight="normal" text-anchor="start">ボタン長押しで</text>
+<text x="1368" y="574" font-size="18" fill="#3A4A5E" font-weight="normal" text-anchor="start">貸出を凍結し、</text>
+<text x="1368" y="600" font-size="18" fill="#3A4A5E" font-weight="normal" text-anchor="start">発行済みの</text>
+<text x="1368" y="626" font-size="18" fill="#3A4A5E" font-weight="normal" text-anchor="start">セッションを失効</text>
+<text x="1368" y="652" font-size="18" fill="#3A4A5E" font-weight="normal" text-anchor="start">解除は管理者のみ</text>
+<circle cx="1520" cy="515" r="15" fill="#1B263B"/>
+<text x="1520" y="521.3" font-size="18" fill="#FFFFFF" font-weight="bold" text-anchor="middle">8</text>
+<line x1="300" y1="395" x2="400" y2="395" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="300" y1="280" x2="400" y2="280" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="600" y1="395" x2="660" y2="395" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="600" y1="280" x2="660" y2="280" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="660" y1="432" x2="600" y2="432" stroke="#4A5568" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<line x1="400" y1="432" x2="300" y2="432" stroke="#4A5568" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<text x="350" y="452" font-size="15" fill="#8A94A6" font-weight="normal" text-anchor="middle">本文</text>
+<line x1="175" y1="445" x2="175" y2="462" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="175" y1="530" x2="175" y2="545" stroke="#4A5568" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<line x1="900" y1="395" x2="1340" y2="395" stroke="#4A5568" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<line x1="900" y1="430" x2="1000" y2="520" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="900" y1="280" x2="1000" y2="280" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="1260" y1="280" x2="1340" y2="280" stroke="#4A5568" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+<line x1="300" y1="610" x2="400" y2="610" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="600" y1="610" x2="660" y2="610" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="900" y1="610" x2="1000" y2="610" stroke="#4A5568" stroke-width="3" marker-end="url(#ah)"/>
+<circle cx="350" cy="395" r="17" fill="#1B263B"/>
+<text x="350" y="402.0" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+<circle cx="350" cy="280" r="17" fill="#1B263B"/>
+<text x="350" y="287.0" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
+<circle cx="272" cy="496" r="17" fill="#1B263B"/>
+<text x="272" y="503.0" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+<circle cx="350" cy="610" r="17" fill="#1B263B"/>
+<text x="350" y="617.0" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+<circle cx="950" cy="610" r="17" fill="#1B263B"/>
+<text x="950" y="617.0" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+<circle cx="950" cy="280" r="17" fill="#1B263B"/>
+<text x="950" y="287.0" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">6</text>
+<circle cx="272" cy="363" r="15" fill="#1B263B"/>
+<text x="272" y="369.3" font-size="18" fill="#FFFFFF" font-weight="bold" text-anchor="middle">7</text>
+<rect x="50" y="700" width="1500" height="150" rx="20" fill="#FFFFFF" stroke="#E2E8F2" stroke-width="2"/>
+<circle cx="85" cy="734" r="13" fill="#1B263B"/>
+<text x="85" y="739.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">1</text>
+<text x="113" y="740" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">依頼: ロール・理由・変更内容を送る</text>
+<circle cx="85" cy="767" r="13" fill="#1B263B"/>
+<text x="85" y="772.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">2</text>
+<text x="113" y="773" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">通知: 返された本文をKiro CrewがSlack DMへ</text>
+<circle cx="85" cy="800" r="13" fill="#1B263B"/>
+<text x="85" y="805.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">3</text>
+<text x="113" y="806" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">押下: 内容を確認してボタン → Funk → Lambda</text>
+<circle cx="85" cy="833" r="13" fill="#1B263B"/>
+<text x="85" y="838.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">4</text>
+<text x="113" y="839" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">承認: 1クリックで承認を記録(利用ボタン以外は無視)</text>
+<circle cx="845" cy="734" r="13" fill="#1B263B"/>
+<text x="845" y="739.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">5</text>
+<text x="873" y="740" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">取得: 承認済みなら認証情報を1回だけ受け取る</text>
+<circle cx="845" cy="767" r="13" fill="#1B263B"/>
+<text x="845" y="772.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">6</text>
+<text x="873" y="773" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">発行: 取得の瞬間にAssumeRole(ボタン名つき)</text>
+<circle cx="845" cy="800" r="13" fill="#1B263B"/>
+<text x="845" y="805.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">7</text>
+<text x="873" y="806" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">変更: 借りた権限で変更し、結果をSlack DMへ</text>
+<circle cx="845" cy="833" r="13" fill="#1B263B"/>
+<text x="845" y="838.6" font-size="16" fill="#FFFFFF" font-weight="bold" text-anchor="middle">8</text>
+<text x="873" y="839" font-size="19" fill="#3A4A5E" font-weight="normal" text-anchor="start">停止: ボタン長押しで凍結と全セッション失効</text>
+<rect x="80" y="866" width="16" height="16" rx="4" fill="#6C5CE7"/>
+<text x="106" y="880" font-size="18" fill="#8A94A6" font-weight="normal" text-anchor="start">Kiro Crew</text>
+<rect x="281" y="866" width="16" height="16" rx="4" fill="#2D9CDB"/>
+<text x="307" y="880" font-size="18" fill="#8A94A6" font-weight="normal" text-anchor="start">AWS</text>
+<rect x="392" y="866" width="16" height="16" rx="4" fill="#E67E22"/>
+<text x="418" y="880" font-size="18" fill="#8A94A6" font-weight="normal" text-anchor="start">SORACOM</text>
+<rect x="563" y="866" width="16" height="16" rx="4" fill="#1B263B"/>
+<text x="589" y="880" font-size="18" fill="#8A94A6" font-weight="normal" text-anchor="start">通知・監査</text>
+</svg>

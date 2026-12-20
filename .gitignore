@@ -1,0 +1,16 @@
+# ビルド成果物(aws cloudformation package の出力。S3のバケット名を含む)
+packaged.yaml
+__pycache__/
+*.pyc
+
+# 環境固有の実装報告(アカウントID、IMSI等を含む)
+docs/final-report.md
+docs/final-report.docx
+docs/build_report_docx.py
+
+# 認証情報・状態(リポジトリの外 ~/.kiro-lease/ に置くが、念のため)
+.kiro-lease/
+cred-*.json
+funk_external_id
+slack_webhook_url
+soracom_state.json

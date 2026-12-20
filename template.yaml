@@ -1,0 +1,337 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Button Lease - SORACOM LTE-M Buttonの承認でAWS書き込みロールを時間限定で貸し出す
+
+Parameters:
+  NotifyWebhookUrl:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Slack/Teamsの受信Webhook URL(空なら通知はログのみ)
+  ButtonImsi:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([0-9]{15})?$'
+    Description: 使うボタンのIMSI(15桁)。1クリックで承認、長押しで緊急停止。空の間は、どのボタン操作も無視する
+  ButtonName:
+    Type: String
+    Default: button-lease
+    AllowedPattern: '^[A-Za-z0-9_-]{1,32}$'
+    Description: ボタンの名前。承認時のSourceIdentity(CloudTrail)と通知に使う
+  AgentReadPolicyArn:
+    Type: String
+    Default: arn:aws:iam::aws:policy/ReadOnlyAccess
+    Description: エージェント(kiro-agent)の常用権限(読み取り専用)
+  FunkExternalId:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    Description: SORACOM Funkが IAMロールを引き受ける時の外部ID(soracom/setup_soracom.sh external-id が生成)
+  DebugEvent:
+    Type: String
+    Default: '0'
+    AllowedValues: ['0', '1']
+    Description: 1にするとボタンのイベントをログに出す(形式確認用)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 15
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref LeaseTable
+        ACCOUNT_ID: !Ref AWS::AccountId
+        NOTIFY_WEBHOOK_URL: !Ref NotifyWebhookUrl
+        BUTTON_IMSI: !Ref ButtonImsi
+        BUTTON_NAME: !Ref ButtonName
+        STOP_FUNCTION_NAME: kiro-lease-stop
+        DEBUG_EVENT: !Ref DebugEvent
+        LEASE_ROLES_JSON: '{"deploy":{"role":"kiro-lease-deploy","max_duration":1800},"iam":{"role":"kiro-lease-iam","max_duration":900}}'
+
+Resources:
+  # ---- 状態保存 ----
+  LeaseTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id, KeyType: HASH}
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  # ---- Lambdaの実行ロール(権限を分ける) ----
+  ApprovalRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: table
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt LeaseTable.Arn
+              # 承認依頼に、変更セットの実際の内容を載せるため(読み取りのみ)
+              - Effect: Allow
+                Action: cloudformation:DescribeChangeSet
+                Resource: !Sub 'arn:aws:cloudformation:*:${AWS::AccountId}:stack/*/*'
+
+  # ボタン受信: 承認の記録に加え、緊急停止時に失効専用Lambdaを呼ぶ
+  ButtonRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: table-and-stop
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt LeaseTable.Arn
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:kiro-lease-stop'
+
+  # 管理者が直接呼ぶ関数(状態確認・手動停止・解除)用
+  AdminRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: table-and-stop
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+                Resource: !GetAtt LeaseTable.Arn
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:kiro-lease-stop'
+
+  # 失効専用: 貸出ロールにインラインポリシーを付ける権限だけを持つ
+  StopRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: revoke-lease-sessions
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: iam:PutRolePolicy
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/kiro-lease-*'
+
+  CredentialsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: table-and-lease
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt LeaseTable.Arn
+              - Effect: Allow
+                Action: [sts:AssumeRole, sts:TagSession, sts:SetSourceIdentity]
+                Resource: !Sub 'arn:aws:iam::${AWS::AccountId}:role/kiro-lease-*'
+
+  # ---- 貸し出される書き込みロール(信頼するのは CredentialsRole だけ) ----
+  LeaseDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: kiro-lease-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !GetAtt CredentialsRole.Arn}
+            Action: [sts:AssumeRole, sts:TagSession, sts:SetSourceIdentity]
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/PowerUserAccess
+
+  LeaseIamRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: kiro-lease-iam
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: !GetAtt CredentialsRole.Arn}
+            Action: [sts:AssumeRole, sts:TagSession, sts:SetSourceIdentity]
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/IAMFullAccess
+
+  # ---- API ----
+  LeaseApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: v1
+      Auth:
+        DefaultAuthorizer: AWS_IAM
+        # 既定(CALLER_CREDENTIALS)だと、API Gatewayが呼び出し元の権限でLambdaを呼ぶため、
+        # エージェントに lambda:InvokeFunction が必要になる。NONE にして、Lambdaのリソースポリシーで呼ばせる。
+        InvokeRole: NONE
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingRateLimit: 2
+          ThrottlingBurstLimit: 5
+
+  RequestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: kiro-lease-request
+      Handler: handlers.api_handler
+      CodeUri: src/
+      Role: !GetAtt ApprovalRole.Arn
+      Events:
+        Create:
+          Type: Api
+          Properties: {RestApiId: !Ref LeaseApi, Path: /lease, Method: post}
+        Status:
+          Type: Api
+          Properties: {RestApiId: !Ref LeaseApi, Path: '/lease/{id}', Method: get}
+
+  CredentialsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: kiro-lease-credentials
+      Handler: handlers.credentials_handler
+      CodeUri: src/
+      Role: !GetAtt CredentialsRole.Arn
+      Events:
+        Fetch:
+          Type: Api
+          Properties: {RestApiId: !Ref LeaseApi, Path: '/lease/{id}/credentials', Method: post}
+
+  # SORACOM Funk から直接呼ぶ(公開エンドポイントは作らない)
+  ButtonFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: kiro-lease-button
+      Handler: handlers.button_handler
+      CodeUri: src/
+      Role: !GetAtt ButtonRole.Arn
+
+  # 緊急停止の失効処理(button/admin関数からのみ呼ばれる)
+  StopFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: kiro-lease-stop
+      Handler: handlers.stop_handler
+      CodeUri: src/
+      Role: !GetAtt StopRole.Arn
+
+  # 管理者が `aws lambda invoke` で呼ぶ: status / stop / unfreeze
+  AdminFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: kiro-lease-admin
+      Handler: handlers.admin_handler
+      CodeUri: src/
+      Role: !GetAtt AdminRole.Arn
+
+  # SORACOM Funk が ButtonFunction を呼ぶためのロール(SORACOM日本カバレッジのAWSアカウントを外部ID付きで信頼)
+  FunkInvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: kiro-button-funk-invoke
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {AWS: 'arn:aws:iam::762707677580:root'}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                'sts:ExternalId': !Ref FunkExternalId
+      Policies:
+        - PolicyName: invoke-button-function
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt ButtonFunction.Arn
+
+  # ---- エージェントの常用身元(読み取り + 貸出API呼び出しのみ) ----
+  AgentUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: kiro-agent
+      ManagedPolicyArns:
+        - !Ref AgentReadPolicyArn
+      Policies:
+        - PolicyName: lease-api-only
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: execute-api:Invoke
+                Resource: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${LeaseApi}/v1/*'
+              - Effect: Deny
+                Action: [sts:AssumeRole, sts:GetSessionToken, iam:CreateAccessKey, iam:CreateUser, iam:AttachUserPolicy, iam:PutUserPolicy]
+                Resource: '*'
+              # 管理・停止・ボタン受信の関数は、エージェントから直接呼べないようにする。
+              # kiro-lease-request / kiro-lease-credentials は、API Gateway経由の呼び出しに必要なので拒否しない。
+              - Effect: Deny
+                Action: lambda:InvokeFunction
+                Resource:
+                  - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:kiro-lease-admin'
+                  - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:kiro-lease-stop'
+                  - !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:kiro-lease-button'
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${LeaseApi}.execute-api.${AWS::Region}.amazonaws.com/v1'
+  ButtonFunctionArn:
+    Description: setup_soracom.sh の --lambda-arn に渡す(SORACOM Funkの送信先)
+    Value: !GetAtt ButtonFunction.Arn
+  AdminFunctionName:
+    Description: 管理者が status / stop / unfreeze を呼ぶ関数
+    Value: !Ref AdminFunction
+  FunkRoleArn:
+    Description: setup_soracom.sh の --role-arn に渡す
+    Value: !GetAtt FunkInvokeRole.Arn
+  AgentUserName:
+    Value: !Ref AgentUser
